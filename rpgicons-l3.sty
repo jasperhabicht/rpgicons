@@ -2813,14 +2813,15 @@
     style ~ set          .code:n     = {
         \keyval_parse:NNn \use:n \__rpgicons_style_set:nn {#1}
     } ,
-    style ~ add          .code:n     = {
+    style ~ set          .append_method:n = {
         \keyval_parse:NNn \use:n \__rpgicons_style_put_right:nn {#1}
     }
 }
 
 % === backward compatibility
 \keys_define:nn { rpgicons / local } {
-    style ~ append       .meta:n     = { style ~ add = {#1} }
+    style ~ add          .meta:n     = { style ~ set += {#1} } ,
+    style ~ append       .meta:n     = { style ~ set += {#1} }
 }
 % ===
 

@@ -865,7 +865,7 @@ The \macro{scale inner} option can be used to change the scaling of the icon pla
     [scale+=2, scale inner+=0.5]
 \end{codeexamplecolumns}
 
-Note that the keys related to transformation, that is \macro{scale}, \macro{scale inner} and \macro{rotate}, replace the current value. Often, the idea is to add the value to the current value. This can be achieved by using \macro{+=} instead of \macro{=}. For example, \macro{scale=0.5, scale+=0.5} results in a scale factor of 0.25 and \macro{rotate=10, rotate+=10} results in a rotation of 20~degrees.
+Note that the keys related to transformation, that is \macro{scale}, \macro{scale inner} and \macro{rotate}, replace the current value. Often, the idea is to add the value to the current value. This can be achieved by using \macro{+=} instead of \macro{=}. For example, \macro{scale=0.5, scale+=0.5} results in a scale factor of 0.25 and \macro{rotate=10, rotate+=10} results in a rotation of 20~degrees. Also note that the initial scale factor is 0.675 for icons without frame and 0.333 for icons with a frame.
 
 \begin{macrodef}
 |every die|={<options>}
@@ -924,25 +924,32 @@ Apart from setting the options to the commands directly, it is also possible to 
 
 \begin{macrodef}
 |style set|={<options>}
-|style add|={<options>}
 \end{macrodef}
-To simplify styling, custom keys can be defined via the keys \macro{style set} and \macro{style add}. Both keys accept as value a key-value list consisting of one or multiple custom keys whose relevant value consists of another key-value list describing the relevant style. It is possible to use \macro{#1} as placeholder for one argument. It is also possible to reference to an already define custom key in the definition of another custom key.
+To simplify styling, custom keys can be defined via the key \macro{style set}. The key accepts as value a key-value list consisting of one or multiple custom keys whose relevant value consists of another key-value list describing the relevant style. It is possible to use \macro{#1} as placeholder for one argument. It is also possible to reference to an already defined custom key in the definition of another custom key.
 
-The key \macro{style set} defines custom keys and sets their values. The key \macro{style add} appends the relevant key-value list to the existing custom key as defined by \macro{style set}. Note that it is not checked whether a custom key already exists and its definition will be overwritten without a warning.
+The key \macro{style set} defines custom keys and sets their values. Using \macro{+=} instead of \macro{=} it is possible to append the relevant key-value list to the existing custom key as previously defined. Note that it is not checked whether a custom key already exists and its definition will be overwritten without a warning.
 
 \begin{codeexamplecolumns}
 \rpgiconsset{
     style set={
         foo={rotate=45, fill=blue},
-        bar={foo, fill=red, scale=#1}
+        bar={foo, fill=red, scale+=#1}
     }
 }
 
 \ability[negative]{charisma}[foo]
 \class[negative]{warlock}[bar=2]
+
+\rpgiconsset{
+    style set+={
+        foo={fill=red}
+    }
+}
+
+\ability[negative]{charisma}[foo]
 \end{codeexamplecolumns}
 
-Note that the key \macro{style appemd} has been deprecated and the key \macro{style add} should be used instead.
+Note that the keys \macro{style append} and \macro{style set} have been deprecated and the key \macro{style set} should be used instead.
 
 \begin{macrodef}
 |alias|={<string>}{<string>}

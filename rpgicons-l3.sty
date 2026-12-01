@@ -10,7 +10,7 @@
 %
 % This work has the LPPL maintenance status `maintained'.
 %
-\ProvidesExplPackage {rpgicons-l3} {2026-11-23} {2.9.2}
+\ProvidesExplPackage {rpgicons-l3} {2026-12-01} {3.0.0}
     {RPG Icons Package (l3 Variant)}
 
 \bool_new:N \l__rpgicons_unicode_mode_bool
@@ -67,10 +67,10 @@
 }
 
 \keys_define:nn { rpgicons / global } {
-    compat   .code:n  = {
+    compat               .code:n          = {
         \msg_warning:nnn { rpgicons } { option-deprecated } { compat }
     } ,
-    opacity  .code:n  = {
+    opacity              .code:n          = {
         \msg_warning:nnn { rpgicons } { option-deprecated } { opacity }
     }
 }
@@ -85,6 +85,13 @@
 \IfExplAtLeastTF { 2025-04-14 } { } {
     \RequirePackage { l3opacity }
 }
+
+\cs_new:Npn \__rpgicons_keys_define_if_expl_at_least:nnn #1#2#3 {
+    \IfExplAtLeastTF {#1} {
+        \keys_define:nn {#2} {#3}
+    } { }
+}
+\cs_generate_variant:Nn \__rpgicons_keys_define_if_expl_at_least:nnn { nne }
 
 % backward compatibility
 \cs_if_exist:NF \draw_set_linewidth:n {
@@ -2611,6 +2618,7 @@
 \prop_put:Nnn \l__rpgicons_icon_path_state_prop { line ~ cap } { round }
 \prop_put:Nnn \l__rpgicons_icon_path_state_prop { line ~ join } { round }
 \prop_put:Nnn \l__rpgicons_icon_path_state_prop { miter ~ limit } { 10 }
+\int_new:N \l__rpgicons_icon_path_state_miter_limit_int
 
 \str_new:N \l_rpgicons_icon_actualtext_str
 \str_new:N \l_rpgicons_icon_precompose_ref_str
@@ -2647,97 +2655,147 @@
 
 \cs_generate_variant:Nn \bool_set:Nn { Ne }
 \keys_define:nn { rpgicons / local } {
-    before ~ sep         .groups:n   = { extra } ,
-    before ~ sep         .dim_set:N  = \l_rpgicons_icon_before_sep_dim ,
-    before ~ sep         .initial:n  = { 0.05em } ,
-    after ~ sep          .groups:n   = { extra } ,
-    after ~ sep          .dim_set:N  = \l_rpgicons_icon_after_sep_dim ,
-    after ~ sep          .initial:n  = { 0.05em } ,
-    baseline             .dim_set:N  = \l_rpgicons_icon_baseline_dim ,
-    baseline             .initial:n  = { -3.5pt } ,
-    frame                .tl_set:N   = \l_rpgicons_icon_frame_tl ,
-    frame                .initial:n  = { } ,
-    variant              .int_set:N  = \l_rpgicons_icon_variant_int ,
-    variant              .default:n  = { 1 } ,
-    variant              .initial:n  = { 0 } ,
-    stroke               .tl_set:N   = \l_rpgicons_icon_color_stroke_tl ,
-    stroke               .initial:n  = { . } ,
-    fill                 .tl_set:N   = \l_rpgicons_icon_color_fill_tl ,
-    fill                 .initial:n  = { . } ,
-    text                 .tl_set:N   = \l_rpgicons_icon_color_text_tl ,
-    text                 .initial:n  = { . } ,
-    color                .code:n     = {
+    before ~ sep         .groups:n        = { extra } ,
+    before ~ sep         .dim_set:N       = \l_rpgicons_icon_before_sep_dim ,
+    before ~ sep         .initial:n       = { 0.05em } ,
+    after ~ sep          .groups:n        = { extra } ,
+    after ~ sep          .dim_set:N       = \l_rpgicons_icon_after_sep_dim ,
+    after ~ sep          .initial:n       = { 0.05em } ,
+    baseline             .dim_set:N       = \l_rpgicons_icon_baseline_dim ,
+    baseline             .initial:n       = { -3.5pt } ,
+    frame                .tl_set:N        = \l_rpgicons_icon_frame_tl ,
+    frame                .initial:n       = { } ,
+    variant              .int_set:N       = \l_rpgicons_icon_variant_int ,
+    variant              .default:n       = { 1 } ,
+    variant              .initial:n       = { 0 } ,
+    stroke               .tl_set:N        = \l_rpgicons_icon_color_stroke_tl ,
+    stroke               .initial:n       = { . } ,
+    fill                 .tl_set:N        = \l_rpgicons_icon_color_fill_tl ,
+    fill                 .initial:n       = { . } ,
+    text                 .tl_set:N        = \l_rpgicons_icon_color_text_tl ,
+    text                 .initial:n       = { . } ,
+    color                .code:n          = {
         \tl_set:Nn \l_rpgicons_icon_color_stroke_tl {#1}
         \tl_set:Nn \l_rpgicons_icon_color_fill_tl {#1}
         \tl_set:Nn \l_rpgicons_icon_color_text_tl {#1}
     } ,
-    background           .tl_set:N   = \l_rpgicons_icon_color_background_tl ,
-    background           .initial:n  = { white } ,
-    stroke ~ opacity     .code:n     = {
+    background           .tl_set:N        = \l_rpgicons_icon_color_background_tl ,
+    background           .initial:n       = { white } ,
+    stroke ~ opacity     .code:n          = {
         \__rpgicons_opacity_check:
         \fp_set:Nn \l_rpgicons_icon_opacity_stroke_fp {#1}
     } ,
-    fill ~ opacity       .code:n     = {
+    fill ~ opacity       .code:n          = {
         \__rpgicons_opacity_check:
         \fp_set:Nn \l_rpgicons_icon_opacity_fill_fp {#1}
     } ,
-    text ~ opacity       .code:n     = {
+    text ~ opacity       .code:n          = {
         \__rpgicons_opacity_check:
         \fp_set:Nn \l_rpgicons_icon_opacity_text_fp {#1}
     } ,
-    opacity              .code:n     = {
+    opacity              .code:n          = {
         \__rpgicons_opacity_check:
         \fp_set:Nn \l_rpgicons_icon_opacity_stroke_fp {#1}
         \fp_set:Nn \l_rpgicons_icon_opacity_fill_fp {#1}
         \fp_set:Nn \l_rpgicons_icon_opacity_text_fp {#1}
     } ,
-    background ~ opacity .code:n     = {
+    background ~ opacity .code:n          = {
         \__rpgicons_opacity_check:
         \fp_set:Nn \l_rpgicons_icon_opacity_background_fp {#1}
     } ,
-    line ~ width         .dim_set:N  = \l_rpgicons_icon_linewidth_dim ,
-    line ~ width         .initial:n  = { \l_draw_default_linewidth_dim } ,
-    line ~ cap           .choices:nn = { butt , round , rectangle } {
+    line ~ width         .dim_set:N       = \l_rpgicons_icon_linewidth_dim ,
+    line ~ width         .initial:n       = { \l_draw_default_linewidth_dim } ,
+    line ~ cap           .choices:nn      = { butt , round , rectangle } {
         \prop_put:NnV \l__rpgicons_icon_path_state_prop { line ~ cap } \l_keys_choice_str
     } ,
-    line ~ join          .choices:nn = { miter , round , bevel } {
+    line ~ join          .choices:nn      = { miter , round , bevel } {
         \prop_put:NnV \l__rpgicons_icon_path_state_prop { line ~ join } \l_keys_choice_str
     } ,
-    miter ~ limit        .prop_put:N = \l__rpgicons_icon_path_state_prop ,
-    scale                .code:n     = {
-        \fp_set_eq:NN \l__rpgicons_icon_transform_aux_fp \l_rpgicons_icon_transform_scale_fp
-        \fp_set:Nn \l_rpgicons_icon_transform_scale_fp {
-            \l__rpgicons_icon_transform_aux_fp * #1
-        }
+    miter ~ limit        .code:n          = {
+        \prop_put:Nnn \l__rpgicons_icon_path_state_prop { miter ~ limit } {#1}
     } ,
-    scale                .initial:n  = { 1.0 } ,
-    scale ~ inner        .code:n     = {
-        \fp_set_eq:NN \l__rpgicons_icon_transform_aux_fp \l_rpgicons_icon_transform_scale_inner_fp
-        \fp_set:Nn \l_rpgicons_icon_transform_scale_inner_fp {
-            \l__rpgicons_icon_transform_aux_fp * #1
-        }
+    scale                .code:n          = {
+        \fp_set:Nn \l_rpgicons_icon_transform_scale_fp {#1}
     } ,
-    scale ~ inner        .initial:n  = { 0.675 } ,
-    rotate               .code:n     = {
-        \fp_add:Nn \l_rpgicons_icon_transform_rotate_fp {#1}
+    scale                .initial:n       = { 1.0 } ,
+    scale ~ inner        .code:n          = {
+        \fp_set:Nn \l_rpgicons_icon_transform_scale_inner_fp {#1}
     } ,
-    rotate               .initial:n  = { 0.0 } ,
-    alias                .code:n     = {
+    scale ~ inner        .initial:n       = { 0.675 } ,
+    rotate               .code:n          = {
+        \fp_set:Nn \l_rpgicons_icon_transform_rotate_fp {#1}
+    } ,
+    rotate               .initial:n       = { 0.0 } ,
+    alias                .code:n          = {
         \int_compare:nNnTF { \tl_count:n {#1} } = { 2 } {
             \__rpgicons_shape_set_eq:w #1 \q_stop:
         } {
             \msg_error:nnnn { rpgicons } { argument-count-wrong } { alias } { 2 }
         }
     } ,
-    precompose ~ output  .str_set:N  = \l_rpgicons_precompose_output_str ,
-    precompose ~ output  .initial:e  = { \c_sys_jobname_str _rpgicons } ,
-    precompose           .code:n     = {
+    precompose ~ output  .str_set:N       = \l_rpgicons_precompose_output_str ,
+    precompose ~ output  .initial:e       = { \c_sys_jobname_str _rpgicons } ,
+    precompose           .code:n          = {
         \bool_set_true:N \l__rpgicons_icon_precompose_bool
         \str_set:Nn \l_rpgicons_icon_precompose_ref_str {#1}
     } ,
-    actualtext           .str_set:N  = \l_rpgicons_icon_actualtext_str ,
-    accessible           .code:n     = {
+    actualtext           .str_set:N       = \l_rpgicons_icon_actualtext_str ,
+    accessible           .code:n          = {
         \msg_warning:nnn { rpgicons } { option-deprecated } { accessible }
+    }
+}
+\__rpgicons_keys_define_if_expl_at_least:nnn { 2026-11-16 } { rpgicons / local } {
+    color                .append_method:n = {
+        \tl_put_right:Nn \l_rpgicons_icon_color_stroke_tl {#1}
+        \tl_put_right:Nn \l_rpgicons_icon_color_fill_tl {#1}
+        \tl_put_right:Nn \l_rpgicons_icon_color_text_tl {#1}
+    } ,
+    stroke ~ opacity     .append_method:n = {
+        \__rpgicons_opacity_check:
+        \fp_add:Nn \l_rpgicons_icon_opacity_stroke_fp {#1}
+    } ,
+    fill ~ opacity       .append_method:n = {
+        \__rpgicons_opacity_check:
+        \fp_add:Nn \l_rpgicons_icon_opacity_fill_fp {#1}
+    } ,
+    text ~ opacity       .append_method:n = {
+        \__rpgicons_opacity_check:
+        \fp_add:Nn \l_rpgicons_icon_opacity_text_fp {#1}
+    } ,
+    opacity              .append_method:n = {
+        \__rpgicons_opacity_check:
+        \fp_add:Nn \l_rpgicons_icon_opacity_stroke_fp {#1}
+        \fp_add:Nn \l_rpgicons_icon_opacity_fill_fp {#1}
+        \fp_add:Nn \l_rpgicons_icon_opacity_text_fp {#1}
+    } ,
+    background ~ opacity .append_method:n = {
+        \__rpgicons_opacity_check:
+        \fp_add:Nn \l_rpgicons_icon_opacity_background_fp {#1}
+    } ,
+    miter ~ limit        .append_method:n = {
+        \prop_get:NnN \l__rpgicons_icon_path_state_prop { miter ~ limit }
+            \l__rpgicons_icon_path_state_miter_limit_int
+        \int_add:Nn \l__rpgicons_icon_path_state_miter_limit_int {#1}
+        \prop_put:NnV \l__rpgicons_icon_path_state_prop { miter ~ limit }
+            \l__rpgicons_icon_path_state_miter_limit_int
+    } ,
+    scale                .append_method:n = {
+        \fp_set_eq:NN \l__rpgicons_icon_transform_aux_fp
+            \l_rpgicons_icon_transform_scale_fp
+        \fp_set:Nn \l_rpgicons_icon_transform_scale_fp {
+            \l__rpgicons_icon_transform_aux_fp * #1
+        }
+    } ,
+    scale ~ inner        .append_method:n = {
+        \fp_set_eq:NN \l__rpgicons_icon_transform_aux_fp
+            \l_rpgicons_icon_transform_scale_inner_fp
+        \fp_set:Nn \l_rpgicons_icon_transform_scale_inner_fp {
+            \l__rpgicons_icon_transform_aux_fp * #1
+        }
+    } ,
+    precompose           .append_method:n = {
+        \bool_set_true:N \l__rpgicons_icon_precompose_bool
+        \str_put_right:Nn \l_rpgicons_icon_precompose_ref_str {#1}
     }
 }
 
@@ -2747,7 +2805,7 @@
     }
     \clist_put_right:cn { l__rpgicons_style_ #1 _value_clist } {#2}
     \keys_define:ne { rpgicons / local } {
-        #1               .meta:n     = {
+        #1               .meta:n          = {
             \clist_use:c { l__rpgicons_style_ #1 _value_clist }
         }
     }
@@ -2756,7 +2814,7 @@
     \clist_if_exist:cTF { l__rpgicons_style_ #1 _value_clist } {
         \clist_put_right:cn { l__rpgicons_style_ #1 _value_clist } {#2}
         \keys_define:ne { rpgicons / local } {
-            #1           .meta:n     = {
+            #1           .meta:n          = {
                 \clist_use:c { l__rpgicons_style_ #1 _value_clist }
             }
         }
@@ -2765,17 +2823,22 @@
     }
 }
 \keys_define:nn { rpgicons / local } {
-    style ~ set          .code:n     = {
+    style ~ set          .code:n          = {
         \keyval_parse:NNn \use:n \__rpgicons_style_set:nn {#1}
     } ,
-    style ~ add          .code:n     = {
+    style ~ add          .code:n          = {
+        \keyval_parse:NNn \use:n \__rpgicons_style_put_right:nn {#1}
+    }
+}
+\__rpgicons_keys_define_if_expl_at_least:nnn { 2026-11-16 } { rpgicons / local } {
+    style ~ set          .append_method:n = {
         \keyval_parse:NNn \use:n \__rpgicons_style_put_right:nn {#1}
     }
 }
 
 % === backward compatibility
 \keys_define:nn { rpgicons / local } {
-    style ~ append       .meta:n     = { style ~ add = {#1} }
+    style ~ append       .meta:n          = { style ~ add = {#1} }
 }
 % ===
 
@@ -2789,12 +2852,19 @@
     \str_replace_all:Nnn \l__rpgicons_icon_type_name_str { ~ } { _ }
     \clist_new:c { l_rpgicons_types_every_ \l__rpgicons_icon_type_name_str _style_clist }
     \keys_define:ne { rpgicons / local } {
-        every ~ #1       .code:n     = {
+        every ~ #1       .code:n          = {
             \exp_not:N \clist_set:cn {
                 l_rpgicons_types_every_ \l__rpgicons_icon_type_name_str _style_clist
             } {##1}
         } ,
-        every ~ #1 ~ add .code:n     = {
+        every ~ #1 ~ add .code:n          = {
+            \exp_not:N \clist_put_right:cn {
+                l_rpgicons_types_every_ \l__rpgicons_icon_type_name_str _style_clist
+            } {##1}
+        }
+    }
+    \__rpgicons_keys_define_if_expl_at_least:nne { 2026-11-16 } { rpgicons / local } {
+        every ~ #1       .append_method:n = {
             \exp_not:N \clist_put_right:cn {
                 l_rpgicons_types_every_ \l__rpgicons_icon_type_name_str _style_clist
             } {##1}
@@ -2840,12 +2910,19 @@
     \str_replace_all:Nnn \l__rpgicons_icon_shape_name_str { ~ } { _ }
     \clist_new:c { l_rpgicons_shapes_every_ \l__rpgicons_icon_shape_name_str _style_clist }
     \keys_define:ne { rpgicons / local } {
-        every ~ #1       .code:n     = {
+        every ~ #1       .code:n          = {
             \exp_not:N \clist_set:cn {
                 l_rpgicons_shapes_every_ \l__rpgicons_icon_shape_name_str _style_clist
             } {##1}
         } ,
-        every ~ #1 ~ add .code:n     = {
+        every ~ #1 ~ add .code:n          = {
+            \exp_not:N \clist_put_right:cn {
+                l_rpgicons_shapes_every_ \l__rpgicons_icon_shape_name_str _style_clist
+            } {##1}
+        }
+    }
+    \__rpgicons_keys_define_if_expl_at_least:nne { 2026-11-16 } { rpgicons / local } {
+        every ~ #1       .append_method:n = {
             \exp_not:N \clist_put_right:cn {
                 l_rpgicons_shapes_every_ \l__rpgicons_icon_shape_name_str _style_clist
             } {##1}
@@ -3417,15 +3494,28 @@
 
 % ROLL SYNTAX
 
+\regex_new:N \l__rpgicons_roll_syntax_clist
 \regex_new:N \l__rpgicons_roll_syntax_die_regex
 \cs_generate_variant:Nn \regex_set:Nn { Ne }
 \cs_new_protected:Npn \__rpgicons_roll_syntax_die_set:n #1 {
     \regex_set:Ne \l__rpgicons_roll_syntax_die_regex { [ \clist_use:nn {#1} { } ] }
 }
+\cs_generate_variant:Nn \__rpgicons_roll_syntax_die_set:n { V }
 
 \keys_define:nn { rpgicons / local } {
-    roll ~ syntax        .code:n     = { \__rpgicons_roll_syntax_die_set:n {#1} } ,
-    roll ~ syntax        .initial:n  = { d , D }
+    roll ~ syntax        .code:n          = {
+        \clist_set:Nn \l__rpgicons_roll_syntax_clist {#1}
+        \__rpgicons_roll_syntax_die_set:V
+            \l__rpgicons_roll_syntax_clist
+    } ,
+    roll ~ syntax        .initial:n       = { d , D }
+}
+\__rpgicons_keys_define_if_expl_at_least:nnn { 2026-11-16 } { rpgicons / local } {
+    roll ~ syntax        .append_method:n = {
+        \clist_put_right:Nn \l__rpgicons_roll_syntax_clist {#1}
+        \__rpgicons_roll_syntax_die_set:V
+            \l__rpgicons_roll_syntax_clist
+    }
 }
 
 \cs_new:Npn \__rpgicons_roll_syntax_convert:n #1 {

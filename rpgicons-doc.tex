@@ -11,8 +11,8 @@
 % This work has the LPPL maintenance status `maintained'.
 %
 \documentclass[a4paper]{article}
-\def\rpgiconsfileversion{2.9.2}
-\def\rpgiconsfiledate{23 November 2026}
+\def\rpgiconsfileversion{3.0.0}
+\def\rpgiconsfiledate{1 December 2026}
 
 \usepackage[T1]{fontenc}
 \usepackage{Alegreya}
@@ -354,6 +354,7 @@
 %\changes{v2.7.2}{2026/04/10}{Bug fix.}
 \changes{v2.8.0}{2026/04/15}{Added movement shapes.}
 \changes{v2.9.0}{2026/04/30}{Added line cap and line join options for L3 variant.}
+\changes{v3.0.0}{2026/12/01}{Implemented \titlemacro{+=} syntax for L3 variant.}
 
 \begin{document}
 
@@ -949,7 +950,7 @@ The key \macro{style set} defines custom keys and sets their values. Using \macr
 \ability[negative]{charisma}[foo]
 \end{codeexamplecolumns}
 
-Note that the keys \macro{style append} and \macro{style set} have been deprecated and the key \macro{style set} should be used instead.
+Note that the keys \macro{style append} and \macro{style set} have been deprecated and the key \macro{style set} should be used instead. Also note that the reworked implementation of the \macro{style set} key breaks backward compatibility.
 
 \begin{macrodef}
 |alias|={<string>}{<string>}

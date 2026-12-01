@@ -11,7 +11,7 @@
 -- This work has the LPPL maintenance status `maintained'.
 --
 
--- v2.9.2 2026-11-23
+-- v3.0.0 2026-12-01
 
 rpgicons = rpgicons or {}
 

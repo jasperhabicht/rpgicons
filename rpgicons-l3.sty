@@ -87,9 +87,9 @@
 }
 
 \cs_new:Npn \__rpgicons_keys_define_if_expl_at_least:nnn #1#2#3 {
-    \IfExplAtLeastTF {#1} { } {
+    \IfExplAtLeastTF {#1} {
         \keys_define:nn {#2} {#3}
-    }
+    } { }
 }
 \cs_generate_variant:Nn \__rpgicons_keys_define_if_expl_at_least:nnn { nne }
 
